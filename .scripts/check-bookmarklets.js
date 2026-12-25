@@ -13,6 +13,9 @@
  *      also catches the classic foot-gun where a `//` line comment in a
  *      one-line bookmarklet eats the rest of the source.
  *   4. Length warning above 7,500 chars (some browsers cap bookmark URLs).
+ *
+ * Also checks that every `file` in data/tools.js (the website's list) exists
+ * and is listed once.
  */
 'use strict';
 const fs = require('fs');
@@ -62,6 +65,13 @@ for (const root of ROOTS) {
     }
     ok++;
   }
+}
+const seen = new Set();
+for (const tool of Object.values(require('../data/tools.js')).flat()) {
+  if (!tool.name || !tool.file) fail('data/tools.js', `every tool needs a file and a name: ${JSON.stringify(tool)}`);
+  else if (!fs.existsSync(tool.file)) fail('data/tools.js', `"${tool.name}" points to a missing file: ${tool.file}`);
+  else if (seen.has(tool.file)) fail('data/tools.js', `listed twice: ${tool.file}`);
+  seen.add(tool.file);
 }
 console.log(`\n  ${ok} ok, ${warns} warnings, ${errs} errors`);
 process.exit(errs ? 1 : 0);

@@ -6,11 +6,11 @@
 - Run `node .scripts/check-bookmarklets.js` from the repo root before every commit.
 - Never edit `archive/`. Do not read `archive/a11y-tools-mirror.html` (19 MB).
 - This repo is public: no real email addresses, tokens or account data. Use `you@example.com`.
+- To change the website, edit `data/tools.js` only. Keep it minimal (see `CONTEXT.md` section 6).
+- Never assign a plain string to `innerHTML`, `document.write` or `script.src`: use the `bk` Trusted Types policy (see `CONTEXT.md` section 6).
 
-## Known issues (found 2026-12-25, not fixed)
-1. 49 of the 85 older payloads crashed on sites that enforce Trusted Types, such as YouTube, because they assign strings to `innerHTML`. Creating a `trustedTypes` policy fixed the YouTube downloader in a test. All 13 downloaders share the template in `_generate.js`. The 14 payloads added on 2026-12-25 were not part of that test.
-2. `twitchclipdownloader.com` in `_generate.js` redirects to an unrelated site: remove it. `scdler.com` is now a different product.
-3. `11-dark-mode/reader-mode-1.js`: a second click leaves the page blank instead of restoring it.
-4. `index.html` shows only 8 bookmarklets.
-5. `src/_wip/pdf-folder-downloader.js` does not work: its loop uses `f`, which is never defined. It should loop over the item list of each module.
-6. There are near-duplicates to merge: dark mode, force copy, QR code, translate.
+## Known issues
+1. `src/_wip/pdf-folder-downloader.js` does not work: its loop uses `f`, which is never defined. It should loop over the item list of each module.
+2. There are near-duplicates to merge: dark mode, force copy, QR code, translate.
+3. `06-downloader-legacy/` still crashes on strict sites. Use `downloaders/` instead.
+4. Several download services may be dead: see `CONTEXT.md` section 7.

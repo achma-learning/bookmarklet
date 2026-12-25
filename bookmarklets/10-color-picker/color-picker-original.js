@@ -1,1 +1,1 @@
-javascript:(function(){var el=document.createElement('script');el.src='https://twogrey.github.io/CoPiBoo---Color-Picker-Bookmarklet/assets/js/script.min.js';document.body.appendChild(el);})();
+javascript:(function(){var __tt;try{__tt=trustedTypes.createPolicy('bk',{createScriptURL:s=>s})}catch(e){}var __u=s=>__tt?__tt.createScriptURL(s):s;var el=document.createElement('script');el.src=__u('https://twogrey.github.io/CoPiBoo---Color-Picker-Bookmarklet/assets/js/script.min.js');document.body.appendChild(el);})();

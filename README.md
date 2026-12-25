@@ -2,7 +2,9 @@
 
 A curated, deduplicated collection of one-click browser bookmarklets — tiny JavaScript snippets you drag onto your bookmarks bar to force-enable copy on locked pages, download social-media videos, pick colors, toggle dark mode, OCR text, edit pages, and more.
 
-Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `.js` payload into a new bookmark.
+**Website: [achma-learning.github.io/bookmarklet](https://achma-learning.github.io/bookmarklet/)**
+
+Zero dependencies. Zero build step. Drag a tool from the website, or paste a `.js` payload into a new bookmark.
 
 ---
 
@@ -10,7 +12,7 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 
 ```
 .
-├── index.html                  # Showcase web page (Arch-Linux-themed dark UI)
+├── index.html                  # The website (reads data/tools.js, no build)
 │
 ├── bookmarklets/               # Drag-and-drop payloads, organized by category
 │   ├── 01-tips/
@@ -56,7 +58,7 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 │   └── _wip/                   # work-in-progress edits
 │
 ├── data/
-│   ├── bookmarklets-data.js    # const bookmarkletsData = [...]
+│   ├── tools.js                # which tools the website shows: edit this to update it
 │   └── inventory.xlsx          # owner's personal inventory
 │
 ├── archive/                    # Immutable historical artifacts
@@ -77,13 +79,28 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 
 ## Use a bookmarklet
 
-**Drag and drop** — easiest path. Open `index.html` in a browser, drag the blue `[button]` for the bookmarklet you want onto your bookmarks bar.
+**Drag and drop** — easiest path. Open the [website](https://achma-learning.github.io/bookmarklet/) and drag a key onto your bookmarks bar. Clicking a key copies its code instead.
 
 **Or copy-paste** — open any `.js` file under `bookmarklets/` or `downloaders/`. The whole file is a single line starting with `javascript:`. Copy it, create a new bookmark, paste it into the URL field, save.
 
 To run a bookmarklet, click it on any web page.
 
 > **Tip:** Hide the bookmarks bar but want fast access? Press `Ctrl+L` (Windows/Linux) or `Cmd+L` (Mac), then type `@b` + `Tab` (Chrome/Edge) or `*` (Firefox) to search bookmarks from the address bar.
+
+---
+
+## Update the website
+
+Edit `data/tools.js` and push to `main`. Nothing else.
+
+- **Add a tool:** put its `.js` file in `bookmarklets/<category>/`, then add one line to the list.
+- **Remove a tool:** delete its line. The file stays in the repo.
+- **Show it on the first screen:** move its line up into `Everyday`.
+- **Change a tool's code:** edit its `.js` file. The website loads it directly.
+
+Check your work with `node .scripts/check-bookmarklets.js`. To preview locally, run `python3 -m http.server` and open `http://localhost:8000` (the page cannot load tools when opened as a file).
+
+The website shows only the best version of each tool. Older variants stay in `bookmarklets/`.
 
 ---
 
@@ -114,7 +131,6 @@ Each one:
 - Extracts the bare video/post ID for services that need it
 - Remembers the last service you picked per platform (localStorage)
 - Always copies the cleaned URL to clipboard as a fallback
-- Best-effort autofills the destination's input field
 - Renders inside a Shadow-DOM modal so host-page CSS can't break it
 - `1`–`9` to pick, `Enter` on focus, `Esc` to close
 

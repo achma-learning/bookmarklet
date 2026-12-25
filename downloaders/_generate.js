@@ -16,10 +16,9 @@ const fs = require('fs');
 const path = require('path');
 
 // ---------------------------------------------------------------------------
-// Service tuple shape:  [name, tag, url, idType|null, autofillSelector|null]
+// Service tuple shape:  [name, tag, url, idType|null]
 //   url       : may contain {URL} (full link, encoded) and/or {ID} (extracted)
 //   idType    : key into ID_RX in the runtime template
-//   autofill  : best-effort selector to populate after window.open
 // ---------------------------------------------------------------------------
 
 const SITES = {
@@ -31,21 +30,21 @@ const SITES = {
     id_extractor: 'ytId',
     services: [
       ['Cobalt',       'open-source • MP4/MP3/4K • no ads',
-        'https://cobalt.tools/?u={URL}',                         null,    null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['SSYouTube',    'classic URL trick • redirects',
-        'https://ssyoutube.com/watch?v={ID}',                    'ytId',  null],
+        'https://ssyoutube.com/watch?v={ID}',                    'ytId'],
       ['Y2Mate',       'MP3 + MP4 + playlists',
-        'https://www.y2mate.com/youtube/{ID}',                   'ytId',  null],
+        'https://www.y2mate.com/youtube/{ID}',                   'ytId'],
       ['SnapSave',     'HD/4K • mobile-friendly',
-        'https://snapsave.app/en?url={URL}',                     null,    "input[type='text'],input[type='url']"],
+        'https://snapsave.app/en?url={URL}',                     null],
       ['SaveFrom',     'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null,    "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
       ['9Convert',     'unlimited free • playlists',
-        'https://9convert.com/en1/youtube/{ID}',                 'ytId',  null],
+        'https://9convert.com/en1/youtube/{ID}',                 'ytId'],
       ['YT5s',         'HD/4K • simple',
-        'https://yt5s.io/en1/youtube-to-mp4/{ID}',               'ytId',  null],
+        'https://yt5s.io/en1/youtube-to-mp4/{ID}',               'ytId'],
       ['ClipConverter','flexible formats • ad-light',
-        'https://www.clipconverter.cc/3/?url={URL}',             null,    null],
+        'https://www.clipconverter.cc/3/?url={URL}',             null],
     ],
   },
 
@@ -56,19 +55,19 @@ const SITES = {
     id_extractor: 'igId',
     services: [
       ['FastDL',     'top 2026 • Reels/Stories/HD • clean',
-        'https://fastdl.app/?url={URL}',                         null, "input[type='text']"],
+        'https://fastdl.app/?url={URL}',                         null],
       ['SnapInsta',  'popular • HD • no watermark',
-        'https://snapinsta.app/?url={URL}',                      null, "input[type='text']"],
+        'https://snapinsta.app/?url={URL}',                      null],
       ['iGram',      'quick • mobile-friendly',
-        'https://igram.world/?url={URL}',                        null, "input[type='text']"],
+        'https://igram.world/?url={URL}',                        null],
       ['Inflact',    'reliable HD • multi-format',
-        'https://inflact.com/downloader/instagram/?url={URL}',   null, "input[type='text']"],
+        'https://inflact.com/downloader/instagram/?url={URL}',   null],
       ['Publer',     'no ads • no login • trusted',
-        'https://publer.com/tools/instagram-video-downloader?url={URL}', null, "input[type='text']"],
+        'https://publer.com/tools/instagram-video-downloader?url={URL}', null],
       ['Toolzu',     'fast • all content',
-        'https://toolzu.com/downloader/instagram/?url={URL}',    null, "input[type='text']"],
+        'https://toolzu.com/downloader/instagram/?url={URL}',    null],
       ['SaveFrom',   'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
     ],
   },
 
@@ -83,19 +82,19 @@ const SITES = {
     id_extractor: 'fbId',
     services: [
       ['FDown',     'top-rated • HD/4K • Reels • private posts',
-        'https://fdown.net/?url={URL}',                          null, "input#URLz,input[type='text']"],
+        'https://fdown.net/?url={URL}',                          null],
       ['SnapSave',  'best for Reels • HD/4K • mobile',
-        'https://snapsave.app/facebook-reels-download?url={URL}', null, "input[type='text']"],
+        'https://snapsave.app/facebook-reels-download?url={URL}', null],
       ['Publer',    'ad-free • no login • clean',
-        'https://publer.com/tools/facebook-video-downloader?url={URL}', null, "input[type='text']"],
+        'https://publer.com/tools/facebook-video-downloader?url={URL}', null],
       ['GetfVid',   'simple • public + private',
-        'https://www.getfvid.com/downloader?url={URL}',          null, "input[name='url']"],
+        'https://www.getfvid.com/downloader?url={URL}',          null],
       ['Toolzu',    'free • all content • all devices',
-        'https://toolzu.com/downloader/facebook/?url={URL}',     null, "input[type='text']"],
+        'https://toolzu.com/downloader/facebook/?url={URL}',     null],
       ['FBDown',    'veteran • reliable',
-        'https://fbdown.net/download.php?URLz={URL}',            null, "input[name='URLz']"],
+        'https://fbdown.net/download.php?URLz={URL}',            null],
       ['SaveFrom',  'multi-platform fallback',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
     ],
   },
 
@@ -109,19 +108,19 @@ const SITES = {
     id_extractor: 'xId',
     services: [
       ['ssstwitter', 'fastest • HD/4K • minimal ads',
-        'https://ssstwitter.com/?url={URL}',                     null, "input[type='text']"],
+        'https://ssstwitter.com/?url={URL}',                     null],
       ['Cobalt',     'open-source • clean',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['Publer',     'no ads • no login • HD',
-        'https://publer.com/tools/twitter-video-downloader?url={URL}', null, "input[type='text']"],
+        'https://publer.com/tools/twitter-video-downloader?url={URL}', null],
       ['xdownload',  'ad-free • super quick',
-        'https://xdownload.org/?url={URL}',                      null, "input[type='text']"],
+        'https://xdownload.org/?url={URL}',                      null],
       ['Twitsave',   'great on phones',
-        'https://twitsave.com/info?url={URL}',                   null, "input[name='url']"],
+        'https://twitsave.com/info?url={URL}',                   null],
       ['SnapTwitter','quick reliable fallback',
-        'https://snaptwitter.com/?url={URL}',                    null, "input[type='text']"],
+        'https://snaptwitter.com/?url={URL}',                    null],
       ['KeepOffline','simple • mobile',
-        'https://keepoffline.com/?url={URL}',                    null, "input[type='text']"],
+        'https://keepoffline.com/?url={URL}',                    null],
     ],
   },
 
@@ -135,19 +134,19 @@ const SITES = {
     id_extractor: 'ttId',
     services: [
       ['SnapTik',     'best 2026 • no watermark • HD',
-        'https://snaptik.app/?url={URL}',                        null, "input[type='text']"],
+        'https://snaptik.app/?url={URL}',                        null],
       ['SSSTik',      'fast • no watermark',
-        'https://ssstik.io/?url={URL}',                          null, "input[type='text']"],
+        'https://ssstik.io/?url={URL}',                          null],
       ['TikMate',     'HD/4K • mp3 extract',
-        'https://tikmate.online/download?url={URL}',             null, "input[type='text']"],
+        'https://tikmate.online/download?url={URL}',             null],
       ['Tikwm',       'API-based • bulk',
-        'https://www.tikwm.com/?url={URL}',                      null, "input[type='text']"],
+        'https://www.tikwm.com/?url={URL}',                      null],
       ['MusicallyDown','no watermark • mp3',
-        'https://musicallydown.com/?url={URL}',                  null, "input[type='text']"],
+        'https://musicallydown.com/?url={URL}',                  null],
       ['TTDownloader','veteran • simple',
-        'https://ttdownloader.com/?url={URL}',                   null, "input#url"],
+        'https://ttdownloader.com/?url={URL}',                   null],
       ['Cobalt',      'open-source fallback',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
     ],
   },
 
@@ -162,17 +161,17 @@ const SITES = {
     id_extractor: 'rdId',
     services: [
       ['RedditSave', 'top 2026 • video+audio merged • HD',
-        'https://redditsave.com/info?url={URL}',                 null, "input[type='text']"],
+        'https://redditsave.com/info?url={URL}',                 null],
       ['Viddit',     'clean • no ads',
-        'https://viddit.red/?url={URL}',                         null, "input[type='text']"],
+        'https://viddit.red/?url={URL}',                         null],
       ['Cobalt',     'open-source • merges A/V',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['RedditDL',   'simple direct downloader',
-        'https://reddit.tube/parser?url={URL}',                  null, "input[type='text']"],
+        'https://reddit.tube/parser?url={URL}',                  null],
       ['RedV',       'fast • merges audio',
-        'https://redv.co/?url={URL}',                            null, "input[type='text']"],
+        'https://redv.co/?url={URL}',                            null],
       ['SaveMP4',    'video-only fallback',
-        'https://savemp4.red/?url={URL}',                        null, "input[type='text']"],
+        'https://savemp4.red/?url={URL}',                        null],
     ],
   },
 
@@ -184,15 +183,15 @@ const SITES = {
             'rs', 'amp_client_id'],
     services: [
       ['PinDown',           'video + img + GIF • HD',
-        'https://www.pindown.app/?url={URL}',                    null, "input[type='text']"],
+        'https://www.pindown.app/?url={URL}',                    null],
       ['ExpertsTool',       'video/image • original quality',
-        'https://expertstool.com/pinterest-video-downloader/?url={URL}', null, "input[type='text']"],
+        'https://expertstool.com/pinterest-video-downloader/?url={URL}', null],
       ['PinterestDownloader','veteran',
-        'https://pinterestdownloader.com/?url={URL}',            null, "input[type='text']"],
+        'https://pinterestdownloader.com/?url={URL}',            null],
       ['SavePin',           'fast • clean',
-        'https://savepin.app/?url={URL}',                        null, "input[type='text']"],
+        'https://savepin.app/?url={URL}',                        null],
       ['PinClick',          'image-focused • HD',
-        'https://pinclick.com/?url={URL}',                       null, "input[type='text']"],
+        'https://pinclick.com/?url={URL}',                       null],
     ],
   },
 
@@ -203,15 +202,13 @@ const SITES = {
             'trk', 'trackingId', 'lipi'],
     services: [
       ['ExpertsTool', 'reliable • clean • free',
-        'https://expertstool.com/linkedin-video-downloader/?url={URL}', null, "input[type='text']"],
+        'https://expertstool.com/linkedin-video-downloader/?url={URL}', null],
       ['PublerLI',    'no ads • no login',
-        'https://publer.com/tools/linkedin-video-downloader?url={URL}', null, "input[type='text']"],
-      ['LinkedinDL',  'veteran • HD',
-        'https://linkedindownload.com/?url={URL}',               null, "input[type='text']"],
+        'https://publer.com/tools/linkedin-video-downloader?url={URL}', null],
       ['SocialPlus',  'multi-platform • LinkedIn aware',
-        'https://socialplus.com/linkedin-downloader/?url={URL}', null, "input[type='text']"],
+        'https://socialplus.com/linkedin-downloader/?url={URL}', null],
       ['SaveFrom',    'fallback',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
     ],
   },
 
@@ -222,15 +219,13 @@ const SITES = {
     id_extractor: 'vmId',
     services: [
       ['Cobalt',       'open-source • best Vimeo support',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['SaveFrom',     'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
       ['SaveVideo',    'direct • original quality',
-        'https://www.savevideo.me/?url={URL}',                   null, "input[name='url']"],
-      ['KeepVid',      'old reliable',
-        'https://keepvid.works/?url={URL}',                      null, "input[type='text']"],
+        'https://www.savevideo.me/?url={URL}',                   null],
       ['9xBuddy',      'broad format support',
-        'https://9xbuddy.com/process?url={URL}',                 null, "input[type='text']"],
+        'https://9xbuddy.com/process?url={URL}',                 null],
     ],
   },
 
@@ -240,15 +235,13 @@ const SITES = {
     strip: ['si', 'utm_source', 'utm_medium', 'utm_campaign', 'in'],
     services: [
       ['Cobalt',         'open-source • mp3 • lossless',
-        'https://cobalt.tools/?u={URL}',                         null, null],
-      ['SCDLer',         'simple • mp3 320kbps',
-        'https://scdler.com/?url={URL}',                         null, "input[type='text']"],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['KlickAud',       'fast • mp3',
-        'https://klickaud.co/?url={URL}',                        null, "input[type='text']"],
+        'https://klickaud.co/?url={URL}',                        null],
       ['SoundCloudMP3',  'veteran • playlists',
-        'https://soundcloudmp3.org/?url={URL}',                  null, "input[type='text']"],
+        'https://soundcloudmp3.org/?url={URL}',                  null],
       ['SCDownloader',   'track + cover art',
-        'https://scdownloader.io/?url={URL}',                    null, "input[type='text']"],
+        'https://scdownloader.io/?url={URL}',                    null],
     ],
   },
 
@@ -258,16 +251,14 @@ const SITES = {
     strip: ['t', 'tt_content', 'tt_medium', 'filter',
             'utm_source', 'utm_medium'],
     services: [
-      ['TwitchClipDL',     'clip-focused • HD • fast',
-        'https://twitchclipdownloader.com/?url={URL}',           null, "input[type='text']"],
       ['Untwitch',         'VOD + clips • simple',
-        'https://untwitch.com/?url={URL}',                       null, "input[type='text']"],
+        'https://untwitch.com/?url={URL}',                       null],
       ['Cobalt',           'open-source fallback',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['ClipsDownloader',  'clean • HD',
-        'https://clipsdownloader.com/?url={URL}',                null, "input[type='text']"],
+        'https://clipsdownloader.com/?url={URL}',                null],
       ['9xBuddy',          'VOD support',
-        'https://9xbuddy.com/process?url={URL}',                 null, "input[type='text']"],
+        'https://9xbuddy.com/process?url={URL}',                 null],
     ],
   },
 
@@ -278,13 +269,13 @@ const SITES = {
     strip: ['share_id', 'sid', 'lng', 'utm_source'],
     services: [
       ['SnapSpot',        'Spotlight • Stories • HD',
-        'https://snapspot.app/?url={URL}',                       null, "input[type='text']"],
+        'https://snapspot.app/?url={URL}',                       null],
       ['SnapchatDL',      'clean • fast',
-        'https://snapchatdownloader.com/?url={URL}',             null, "input[type='text']"],
+        'https://snapchatdownloader.com/?url={URL}',             null],
       ['ExpertsTool',     'Spotlight + Stories',
-        'https://expertstool.com/snapchat-video-downloader/?url={URL}', null, "input[type='text']"],
+        'https://expertstool.com/snapchat-video-downloader/?url={URL}', null],
       ['SaveFrom',        'fallback',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
     ],
   },
 
@@ -296,17 +287,15 @@ const SITES = {
             'mc_eid', '_ga', 'igshid', 'si', 'share_id'],
     services: [
       ['Cobalt',     'open-source • 50+ sites • best default',
-        'https://cobalt.tools/?u={URL}',                         null, null],
+        'https://cobalt.tools/?u={URL}',                         null],
       ['SaveFrom',   '1000+ sites • veteran',
-        'https://en.savefrom.net/?url={URL}',                    null, "input[name='sf_url']"],
+        'https://en.savefrom.net/?url={URL}',                    null],
       ['9xBuddy',    'broad format support',
-        'https://9xbuddy.com/process?url={URL}',                 null, "input[type='text']"],
-      ['KeepVid',    'old reliable',
-        'https://keepvid.works/?url={URL}',                      null, "input[type='text']"],
+        'https://9xbuddy.com/process?url={URL}',                 null],
       ['Y2Mate',     'if YouTube-like',
-        'https://www.y2mate.com/?url={URL}',                     null, "input[type='text']"],
+        'https://www.y2mate.com/?url={URL}',                     null],
       ['Yt-dlp.org', 'self-host docs (advanced)',
-        'https://github.com/yt-dlp/yt-dlp',                      null, null],
+        'https://github.com/yt-dlp/yt-dlp',                      null],
     ],
   },
 };
@@ -317,7 +306,8 @@ const SITES = {
 // ---------------------------------------------------------------------------
 
 const JS_TEMPLATE =
-`javascript:(()=>{'use strict';const CFG=__CFG__;const KEY='bk-dl:last:'+CFG.id;` +
+`javascript:(()=>{'use strict';let tt;try{tt=trustedTypes.createPolicy('bk',{createHTML:s=>s})}catch(e){}` +
+`const H=s=>tt?tt.createHTML(s):s;const CFG=__CFG__;const KEY='bk-dl:last:'+CFG.id;` +
 `const ID_RX={ytId:/(?:v=|youtu\\.be\\/|\\/shorts\\/|\\/embed\\/|\\/v\\/)([\\w-]{11})/,` +
 `igId:/\\/(?:p|reel|reels|tv)\\/([\\w-]+)/,` +
 `fbId:/(?:\\/videos\\/|\\/watch\\/?\\?v=|\\/reel\\/|fb\\.watch\\/)([\\w-]+)/,` +
@@ -338,7 +328,7 @@ const JS_TEMPLATE =
 `const last=(()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}})();` +
 `const host_el=document.createElement('div');host_el.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483647;';` +
 `const sh=host_el.attachShadow({mode:'closed'});` +
-'sh.innerHTML=`<style>:host{all:initial}*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
+'sh.innerHTML=H(`<style>:host{all:initial}*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
 '.bg{position:fixed;inset:0;background:rgba(8,8,16,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;animation:f .18s ease-out}' +
 '@keyframes f{from{opacity:0}to{opacity:1}}' +
 '.box{background:#13131a;color:#f0f0f5;border:1px solid #2c2c3a;border-radius:14px;padding:18px 20px 16px;width:min(94vw,460px);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
@@ -364,10 +354,10 @@ const JS_TEMPLATE =
 '<div class="row"><button id="copy">Copy URL</button><button id="raw">Open raw</button></div>' +
 '<div class="list"></div>' +
 '<div class="f">Press 1-9 to pick · Esc to close · Enter on focus</div>' +
-'</div></div>`;' +
+'</div></div>`);' +
 `const list=sh.querySelector('.list');` +
 `CFG.services.forEach((s,i)=>{const b=document.createElement('button');b.className='s'+(s.name===last?' last':'');b.dataset.idx=i;` +
-"b.innerHTML=`<span class=\"k\">${i+1}</span><span class=\"c\"><span class=\"n\">${s.name}</span><span class=\"t\">${s.tag}</span></span>`;" +
+"b.innerHTML=H(`<span class=\"k\">${i+1}</span><span class=\"c\"><span class=\"n\">${s.name}</span><span class=\"t\">${s.tag}</span></span>`);" +
 `list.appendChild(b)});` +
 `const close=()=>{document.removeEventListener('keydown',onKey,true);host_el.remove()};` +
 `const open=(i)=>{const s=CFG.services[i];if(!s)return;let target=s.url;` +
@@ -376,14 +366,7 @@ const JS_TEMPLATE =
 `target=target.replace('{ID}',encodeURIComponent(id))}` +
 `target=target.replace('{URL}',encodeURIComponent(url));` +
 `try{localStorage.setItem(KEY,s.name)}catch(e){}` +
-`const w=window.open(target,'_blank','noopener,noreferrer');` +
-`if(s.autofill&&w){const t0=Date.now();const iv=setInterval(()=>{` +
-`if(Date.now()-t0>15000){clearInterval(iv);return}` +
-`try{const d=w.document;const inp=d.querySelector(s.autofill);` +
-`if(inp){clearInterval(iv);inp.value=url;inp.dispatchEvent(new Event('input',{bubbles:true}));` +
-`inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus();` +
-`const btn=d.querySelector('button[type=submit],input[type=submit],.download-btn,.btn-download,button.submit,#sf_submit');` +
-`if(btn)setTimeout(()=>btn.click(),250)}}catch(e){clearInterval(iv)}},400)}close()};` +
+`window.open(target,'_blank','noopener,noreferrer');close()};` +
 `sh.querySelector('.x').onclick=close;` +
 `sh.querySelector('.bg').addEventListener('click',e=>{if(e.target.classList.contains('bg'))close()});` +
 `sh.querySelector('#copy').onclick=()=>{navigator.clipboard.writeText(url).then(()=>{const b=sh.querySelector('#copy');const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=t,1200)})};` +
@@ -398,10 +381,9 @@ const JS_TEMPLATE =
 // ---------------------------------------------------------------------------
 
 function buildCfg(id, site) {
-  const services = site.services.map(([name, tag, url, idType, autofill]) => {
+  const services = site.services.map(([name, tag, url, idType]) => {
     const s = { name, tag, url };
     if (idType) s.idType = idType;
-    if (autofill) s.autofill = autofill;
     return s;
   });
   const cfg = {
