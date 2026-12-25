@@ -24,14 +24,14 @@ _Last synced: 2026-05-08 @ eb0c843_
 
 ## 4. Code Map (The Important Files Only)
 - `index.html` — Showcase web page. Hand-coded `<div class="tool-card">` per bookmarklet (NOT data-driven). Arch-Linux-themed dark UI, in-page search + category filter. (`index.html:412`+ for cards, `index.html:610` for filter logic.)
-- `bookmarklets/` — Canonical drag-and-drop bookmarklet payloads. 73 `.js` files split across 14 numbered category folders (`01-tips/` … `14-misc/`, plus `_references/`). Every file is a single-line `javascript:(…)();` URL — paste straight into a bookmark.
+- `bookmarklets/` — Canonical drag-and-drop bookmarklet payloads. 86 `.js` files split across 15 numbered category folders (`01-tips/` … `15-mail-calendar/`, plus `_references/`). Every file is a single-line `javascript:(…)();` URL — paste straight into a bookmark.
 - `downloaders/` — One bookmarklet per social-media site. 13 generated payloads (youtube, instagram, facebook, x-twitter, tiktok, reddit, pinterest, linkedin, vimeo, soundcloud, twitch, snapchat, universal). All emitted by `downloaders/_generate.js`.
 - `downloaders/_generate.js` — Single source of truth for the per-site downloaders. Edit one entry in `SITES`, rerun, get a new `.js`.
 - `.scripts/check-bookmarklets.js` — Validator. Walks `bookmarklets/` and `downloaders/`, enforces every rule in §5. Run before commit.
 - `src/` — Readable, unminified sources of the bigger bookmarklets. `src/force-copy.js` is the documented original of `bookmarklets/02-force-copy/force-copy.js`. `src/_wip/` is in-progress.
 - `data/bookmarklets-data.js` — Half-finished `const bookmarkletsData = [...]` seed for a future data-driven `index.html`.
 - `data/inventory.xlsx` — Owner's Excel inventory. Binary blob.
-- `archive/` — Immutable historical artifacts. `bookmarks-export-2026-05-08.html` is the canonical browser-export the entire repo was rebuilt from. `index-prev.html` is the older showcase. `a11y-tools-mirror.html` is a 19MB third-party mirror. `archive/notes/` holds dev scratchpads.
+- `archive/` — Immutable historical artifacts. `bookmarks-export-2026-05-08.html` is the canonical browser-export the entire repo was rebuilt from. `bookmarks-export-2026-12-25-perso.html` and `-pro.html` are unmodified later snapshots of the `bookmarklet` folder in two Chrome profiles. `index-prev.html` is the older showcase. `a11y-tools-mirror.html` is a 19MB third-party mirror. `archive/notes/` holds dev scratchpads.
 - `README.md` — Public-facing usage doc.
 - `CONTEXT.md` — This file. AI handoff doc.
 

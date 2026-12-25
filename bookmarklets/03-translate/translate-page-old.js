@@ -1,0 +1,1 @@
+javascript:(function() {  var lang = prompt("Enter language code to translate to:", "en");  var translationUrl = "https://translate.google.com/translate?sl=auto&tl=%22%20+%20lang%20+%20%22&u=%22%20+%20encodeURIComponent(window.location.href);%20%20window.open(translationUrl,%20%22_blank%22);})();

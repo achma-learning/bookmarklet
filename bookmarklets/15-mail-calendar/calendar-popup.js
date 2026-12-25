@@ -1,0 +1,1 @@
+javascript:(function(){window.open('https://calendar.google.com/calendar/u/0/r/week','Google Calendar','status=no,scrollbars=yes,directories=no,location=no,resizable=yes,menubar=no,width=700,height=500,toolbar=no');})();
