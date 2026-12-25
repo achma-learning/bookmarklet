@@ -17,10 +17,12 @@ const path = require('path');
 
 // ---------------------------------------------------------------------------
 // Service tuple shape:  [name, tag, url, idType|null]
+//   tag       : say whether the site opens with the link filled in
 //   url       : may contain {URL} (full link, encoded) and/or {ID} (extracted)
 //   idType    : key into ID_RX in the runtime template
 // ---------------------------------------------------------------------------
 
+// Checked 2026-12-25. Cobalt's supported sites: https://api.cobalt.tools/ (no YouTube there since 2025).
 const SITES = {
   youtube: {
     label: 'YouTube',
@@ -29,22 +31,12 @@ const SITES = {
             'utm_medium', 'utm_campaign', 'utm_content'],
     id_extractor: 'ytId',
     services: [
-      ['Cobalt',       'open-source • MP4/MP3/4K • no ads',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['SSYouTube',    'classic URL trick • redirects',
-        'https://ssyoutube.com/watch?v={ID}',                    'ytId'],
-      ['Y2Mate',       'MP3 + MP4 + playlists',
-        'https://www.y2mate.com/youtube/{ID}',                   'ytId'],
-      ['SnapSave',     'HD/4K • mobile-friendly',
-        'https://snapsave.app/en?url={URL}',                     null],
-      ['SaveFrom',     'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null],
-      ['9Convert',     'unlimited free • playlists',
-        'https://9convert.com/en1/youtube/{ID}',                 'ytId'],
-      ['YT5s',         'HD/4K • simple',
-        'https://yt5s.io/en1/youtube-to-mp4/{ID}',               'ytId'],
-      ['ClipConverter','flexible formats • ad-light',
-        'https://www.clipconverter.cc/3/?url={URL}',             null],
+      ['9xBuddy', 'link filled in',
+        'https://9xbuddy.com/process?url={URL}', null],
+      ['downr', 'paste the link, already copied',
+        'https://downr.org/', null],
+      ['SaveFrom', 'not in the US • link filled in',
+        'https://en.savefrom.net/?url={URL}', null],
     ],
   },
 
@@ -54,20 +46,16 @@ const SITES = {
     strip: ['igshid', 'igsh', 'utm_source', 'utm_medium', 'hl'],
     id_extractor: 'igId',
     services: [
-      ['FastDL',     'top 2026 • Reels/Stories/HD • clean',
-        'https://fastdl.app/?url={URL}',                         null],
-      ['SnapInsta',  'popular • HD • no watermark',
-        'https://snapinsta.app/?url={URL}',                      null],
-      ['iGram',      'quick • mobile-friendly',
-        'https://igram.world/?url={URL}',                        null],
-      ['Inflact',    'reliable HD • multi-format',
-        'https://inflact.com/downloader/instagram/?url={URL}',   null],
-      ['Publer',     'no ads • no login • trusted',
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['FastDL', 'link filled in',
+        'https://fastdl.app/?url={URL}', null],
+      ['SaveClip', 'paste the link, already copied',
+        'https://saveclip.app/en', null],
+      ['Publer', 'paste the link, already copied',
         'https://publer.com/tools/instagram-video-downloader?url={URL}', null],
-      ['Toolzu',     'fast • all content',
-        'https://toolzu.com/downloader/instagram/?url={URL}',    null],
-      ['SaveFrom',   'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null],
+      ['Toolzu', 'paste the link, already copied',
+        'https://toolzu.com/downloader/instagram/', null],
     ],
   },
 
@@ -81,20 +69,16 @@ const SITES = {
                'web.facebook.com': 'www.facebook.com' },
     id_extractor: 'fbId',
     services: [
-      ['FDown',     'top-rated • HD/4K • Reels • private posts',
-        'https://fdown.net/?url={URL}',                          null],
-      ['SnapSave',  'best for Reels • HD/4K • mobile',
-        'https://snapsave.app/facebook-reels-download?url={URL}', null],
-      ['Publer',    'ad-free • no login • clean',
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['FDown', 'paste the link, already copied',
+        'https://fdown.net/', null],
+      ['SnapSave', 'paste the link, already copied',
+        'https://snapsave.app/', null],
+      ['GetfVid', 'paste the link, already copied',
+        'https://getfvid.com/', null],
+      ['Publer', 'paste the link, already copied',
         'https://publer.com/tools/facebook-video-downloader?url={URL}', null],
-      ['GetfVid',   'simple • public + private',
-        'https://www.getfvid.com/downloader?url={URL}',          null],
-      ['Toolzu',    'free • all content • all devices',
-        'https://toolzu.com/downloader/facebook/?url={URL}',     null],
-      ['FBDown',    'veteran • reliable',
-        'https://fbdown.net/download.php?URLz={URL}',            null],
-      ['SaveFrom',  'multi-platform fallback',
-        'https://en.savefrom.net/?url={URL}',                    null],
     ],
   },
 
@@ -107,20 +91,16 @@ const SITES = {
                'mobile.x.com': 'x.com' },
     id_extractor: 'xId',
     services: [
-      ['ssstwitter', 'fastest • HD/4K • minimal ads',
-        'https://ssstwitter.com/?url={URL}',                     null],
-      ['Cobalt',     'open-source • clean',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['Publer',     'no ads • no login • HD',
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['Publer', 'link filled in',
         'https://publer.com/tools/twitter-video-downloader?url={URL}', null],
-      ['xdownload',  'ad-free • super quick',
-        'https://xdownload.org/?url={URL}',                      null],
-      ['Twitsave',   'great on phones',
-        'https://twitsave.com/info?url={URL}',                   null],
-      ['SnapTwitter','quick reliable fallback',
-        'https://snaptwitter.com/?url={URL}',                    null],
-      ['KeepOffline','simple • mobile',
-        'https://keepoffline.com/?url={URL}',                    null],
+      ['Twitsave', 'link filled in',
+        'https://twitsave.com/info?url={URL}', null],
+      ['ssstwitter', 'paste the link, already copied',
+        'https://ssstwitter.com/', null],
+      ['SnapTwitter', 'paste the link, already copied',
+        'https://snaptwitter.com/', null],
     ],
   },
 
@@ -133,20 +113,14 @@ const SITES = {
             'social_share_type', 'utm_source', 'utm_medium'],
     id_extractor: 'ttId',
     services: [
-      ['SnapTik',     'best 2026 • no watermark • HD',
-        'https://snaptik.app/?url={URL}',                        null],
-      ['SSSTik',      'fast • no watermark',
-        'https://ssstik.io/?url={URL}',                          null],
-      ['TikMate',     'HD/4K • mp3 extract',
-        'https://tikmate.online/download?url={URL}',             null],
-      ['Tikwm',       'API-based • bulk',
-        'https://www.tikwm.com/?url={URL}',                      null],
-      ['MusicallyDown','no watermark • mp3',
-        'https://musicallydown.com/?url={URL}',                  null],
-      ['TTDownloader','veteran • simple',
-        'https://ttdownloader.com/?url={URL}',                   null],
-      ['Cobalt',      'open-source fallback',
-        'https://cobalt.tools/?u={URL}',                         null],
+      ['Cobalt', 'no watermark • link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['SSSTik', 'no watermark • paste the link, already copied',
+        'https://ssstik.io/', null],
+      ['SnapTik', 'no watermark • paste the link, already copied',
+        'https://snaptik.app/', null],
+      ['MusicalDown', 'paste the link, already copied',
+        'https://musicaldown.com/en', null],
     ],
   },
 
@@ -160,18 +134,14 @@ const SITES = {
                'new.reddit.com': 'www.reddit.com' },
     id_extractor: 'rdId',
     services: [
-      ['RedditSave', 'top 2026 • video+audio merged • HD',
-        'https://redditsave.com/info?url={URL}',                 null],
-      ['Viddit',     'clean • no ads',
-        'https://viddit.red/?url={URL}',                         null],
-      ['Cobalt',     'open-source • merges A/V',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['RedditDL',   'simple direct downloader',
-        'https://reddit.tube/parser?url={URL}',                  null],
-      ['RedV',       'fast • merges audio',
-        'https://redv.co/?url={URL}',                            null],
-      ['SaveMP4',    'video-only fallback',
-        'https://savemp4.red/?url={URL}',                        null],
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['RedditSave', 'link filled in',
+        'https://redditsave.com/info?url={URL}', null],
+      ['Viddit', 'link filled in',
+        'https://viddit.red/?url={URL}', null],
+      ['SaveMP4', 'paste the link, already copied',
+        'https://savemp4.red/', null],
     ],
   },
 
@@ -182,16 +152,12 @@ const SITES = {
     strip: ['epik', 'utm_source', 'utm_medium', 'utm_campaign',
             'rs', 'amp_client_id'],
     services: [
-      ['PinDown',           'video + img + GIF • HD',
-        'https://www.pindown.app/?url={URL}',                    null],
-      ['ExpertsTool',       'video/image • original quality',
-        'https://expertstool.com/pinterest-video-downloader/?url={URL}', null],
-      ['PinterestDownloader','veteran',
-        'https://pinterestdownloader.com/?url={URL}',            null],
-      ['SavePin',           'fast • clean',
-        'https://savepin.app/?url={URL}',                        null],
-      ['PinClick',          'image-focused • HD',
-        'https://pinclick.com/?url={URL}',                       null],
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['ExpertsPHP', 'paste the link, already copied',
+        'https://www.expertsphp.com/pinterest-video-downloader.html', null],
+      ['SavePin', 'paste the link, already copied',
+        'https://www.savepin.app/', null],
     ],
   },
 
@@ -201,14 +167,10 @@ const SITES = {
     strip: ['utm_source', 'utm_medium', 'utm_campaign',
             'trk', 'trackingId', 'lipi'],
     services: [
-      ['ExpertsTool', 'reliable • clean • free',
-        'https://expertstool.com/linkedin-video-downloader/?url={URL}', null],
-      ['PublerLI',    'no ads • no login',
+      ['Publer', 'link filled in',
         'https://publer.com/tools/linkedin-video-downloader?url={URL}', null],
-      ['SocialPlus',  'multi-platform • LinkedIn aware',
-        'https://socialplus.com/linkedin-downloader/?url={URL}', null],
-      ['SaveFrom',    'fallback',
-        'https://en.savefrom.net/?url={URL}',                    null],
+      ['ExpertsTool', 'paste the link, already copied',
+        'https://expertstool.com/linkedin-video-downloader/', null],
     ],
   },
 
@@ -218,14 +180,12 @@ const SITES = {
     strip: ['utm_source', 'utm_medium', 'utm_campaign', 'share', 'h'],
     id_extractor: 'vmId',
     services: [
-      ['Cobalt',       'open-source • best Vimeo support',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['SaveFrom',     'veteran multi-platform',
-        'https://en.savefrom.net/?url={URL}',                    null],
-      ['SaveVideo',    'direct • original quality',
-        'https://www.savevideo.me/?url={URL}',                   null],
-      ['9xBuddy',      'broad format support',
-        'https://9xbuddy.com/process?url={URL}',                 null],
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['9xBuddy', 'link filled in',
+        'https://9xbuddy.com/process?url={URL}', null],
+      ['SaveVideo', 'paste the link, already copied',
+        'https://www.savevideo.me/', null],
     ],
   },
 
@@ -234,14 +194,10 @@ const SITES = {
     hosts: ['soundcloud.com', 'on.soundcloud.com', 'm.soundcloud.com'],
     strip: ['si', 'utm_source', 'utm_medium', 'utm_campaign', 'in'],
     services: [
-      ['Cobalt',         'open-source • mp3 • lossless',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['KlickAud',       'fast • mp3',
-        'https://klickaud.co/?url={URL}',                        null],
-      ['SoundCloudMP3',  'veteran • playlists',
-        'https://soundcloudmp3.org/?url={URL}',                  null],
-      ['SCDownloader',   'track + cover art',
-        'https://scdownloader.io/?url={URL}',                    null],
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['KlickAud', 'paste the link, already copied',
+        'https://www.klickaud.org/', null],
     ],
   },
 
@@ -251,14 +207,12 @@ const SITES = {
     strip: ['t', 'tt_content', 'tt_medium', 'filter',
             'utm_source', 'utm_medium'],
     services: [
-      ['Untwitch',         'VOD + clips • simple',
-        'https://untwitch.com/?url={URL}',                       null],
-      ['Cobalt',           'open-source fallback',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['ClipsDownloader',  'clean • HD',
-        'https://clipsdownloader.com/?url={URL}',                null],
-      ['9xBuddy',          'VOD support',
-        'https://9xbuddy.com/process?url={URL}',                 null],
+      ['Cobalt', 'clips only • link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['Untwitch', 'link filled in',
+        'https://untwitch.com/?url={URL}', null],
+      ['9xBuddy', 'link filled in',
+        'https://9xbuddy.com/process?url={URL}', null],
     ],
   },
 
@@ -268,14 +222,10 @@ const SITES = {
             't.snapchat.com'],
     strip: ['share_id', 'sid', 'lng', 'utm_source'],
     services: [
-      ['SnapSpot',        'Spotlight • Stories • HD',
-        'https://snapspot.app/?url={URL}',                       null],
-      ['SnapchatDL',      'clean • fast',
-        'https://snapchatdownloader.com/?url={URL}',             null],
-      ['ExpertsTool',     'Spotlight + Stories',
-        'https://expertstool.com/snapchat-video-downloader/?url={URL}', null],
-      ['SaveFrom',        'fallback',
-        'https://en.savefrom.net/?url={URL}',                    null],
+      ['Cobalt', 'link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['ExpertsTool', 'paste the link, already copied',
+        'https://expertstool.com/snapchat-video-downloader/', null],
     ],
   },
 
@@ -286,16 +236,14 @@ const SITES = {
             'utm_content', 'fbclid', 'gclid', 'yclid', 'mc_cid',
             'mc_eid', '_ga', 'igshid', 'si', 'share_id'],
     services: [
-      ['Cobalt',     'open-source • 50+ sites • best default',
-        'https://cobalt.tools/?u={URL}',                         null],
-      ['SaveFrom',   '1000+ sites • veteran',
-        'https://en.savefrom.net/?url={URL}',                    null],
-      ['9xBuddy',    'broad format support',
-        'https://9xbuddy.com/process?url={URL}',                 null],
-      ['Y2Mate',     'if YouTube-like',
-        'https://www.y2mate.com/?url={URL}',                     null],
-      ['Yt-dlp.org', 'self-host docs (advanced)',
-        'https://github.com/yt-dlp/yt-dlp',                      null],
+      ['Cobalt', '20 sites, not YouTube • link filled in',
+        'https://cobalt.tools/?u={URL}', null],
+      ['9xBuddy', 'YouTube and more • link filled in',
+        'https://9xbuddy.com/process?url={URL}', null],
+      ['downr', 'YouTube and more • paste the link, already copied',
+        'https://downr.org/', null],
+      ['SaveFrom', 'not in the US • link filled in',
+        'https://en.savefrom.net/?url={URL}', null],
     ],
   },
 };
@@ -351,7 +299,7 @@ const JS_TEMPLATE =
 '<div class="bg" part="bg"><div class="box" role="dialog" aria-label="Downloader">' +
 '<div class="h"><h2>${CFG.label} downloader</h2><button class="x" aria-label="Close">×</button></div>' +
 '<div class="u" id="u">${url.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>' +
-'<div class="row"><button id="copy">Copy URL</button><button id="raw">Open raw</button></div>' +
+'<div class="row"><button id="copy">Copy URL</button><button id="raw">Open raw</button><button id="dlp" title="Copies a command for yt-dlp, a free program that downloads from most sites">yt-dlp command</button></div>' +
 '<div class="list"></div>' +
 '<div class="f">Press 1-9 to pick · Esc to close · Enter on focus</div>' +
 '</div></div>`);' +
@@ -369,7 +317,9 @@ const JS_TEMPLATE =
 `window.open(target,'_blank','noopener,noreferrer');close()};` +
 `sh.querySelector('.x').onclick=close;` +
 `sh.querySelector('.bg').addEventListener('click',e=>{if(e.target.classList.contains('bg'))close()});` +
-`sh.querySelector('#copy').onclick=()=>{navigator.clipboard.writeText(url).then(()=>{const b=sh.querySelector('#copy');const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=t,1200)})};` +
+`const copy=(sel,text)=>{sh.querySelector(sel).onclick=()=>{navigator.clipboard.writeText(text).then(()=>{const b=sh.querySelector(sel);const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=t,1200)})}};copy('#copy',url);` +
+/* Quotes, $, backticks and ! are encoded so a strange URL cannot run anything in the terminal. */
+`copy('#dlp','yt-dlp "'+url.replace(/["$\\x60\\\\!]/g,c=>'%'+c.charCodeAt(0).toString(16))+'"');` +
 `sh.querySelector('#raw').onclick=()=>{window.open(url,'_blank','noopener,noreferrer');close()};` +
 `list.querySelectorAll('.s').forEach(b=>{b.onclick=()=>open(+b.dataset.idx)});` +
 `function onKey(e){if(e.key==='Escape'){e.preventDefault();close()}` +

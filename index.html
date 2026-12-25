@@ -23,9 +23,9 @@
   body {
     background: var(--black); color: var(--text);
     font: 16px/1.5 "IBM Plex Sans", "Red Hat Text", system-ui, -apple-system, "Segoe UI", sans-serif;
-    padding: clamp(32px, 8vh, 88px) 20px 48px;
+    padding: clamp(28px, 6vh, 64px) 20px 48px;
   }
-  main, footer { max-width: 660px; margin: 0 auto; }
+  main, footer { max-width: 1040px; margin: 0 auto; }
   a { color: var(--blue); }
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
@@ -36,8 +36,16 @@
     content: ""; position: absolute; left: 50%; top: .13em; width: .2em; height: .2em;
     margin-left: -.1em; border-radius: 50%; background: var(--red);
   }
-  .intro { margin: 14px 0 28px; color: var(--dim); max-width: 52ch; }
-  .intro b { color: var(--text); font-weight: 600; }
+  .guide { display: grid; grid-template-columns: 1fr 300px; gap: 20px 56px; margin: 24px 0 32px; color: var(--dim); }
+  .guide h2 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+  .guide ol { padding-left: 1.2em; }
+  .guide li::marker { color: var(--red); font-weight: 700; }
+  .guide .key { margin: 10px 0 8px; }
+  .guide small { font-size: 14px; }
+  kbd { font: inherit; font-size: 14px; color: var(--text); padding: 1px 6px; background: var(--key); border: 1px solid var(--key-edge); border-radius: 3px 3px 5px 5px; }
+  summary { color: var(--blue); cursor: pointer; width: max-content; }
+  .guide details { margin-top: 8px; }
+  .guide details p { margin-top: 8px; max-width: 62ch; }
 
   input {
     width: 100%; padding: 12px 14px; font: inherit; color: var(--text);
@@ -46,14 +54,21 @@
   input::placeholder { color: var(--dim); }
   input:focus { outline: none; border-color: var(--blue); }
 
-  h2 { font-size: 14px; font-weight: 600; color: var(--dim); margin: 36px 0 8px; }
-  ul { list-style: none; padding: 0; }
-  li { display: grid; grid-template-columns: 168px 1fr; gap: 18px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
-  li:first-child { border-top: 0; }
-  li p { color: var(--dim); font-size: 15px; }
-  li small { display: block; font-size: 13px; color: #8a8a8a; }
-  ul.keys { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
-  ul.keys li { display: block; padding: 0; border: 0; }
+  #tags { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 22px; }
+  .tag { padding: 4px 0; font: inherit; font-size: 15px; color: var(--dim); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+  .tag:hover { color: var(--text); }
+  .tag[aria-pressed=true] { color: var(--text); border-color: var(--red); }
+
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  article { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #181818; border: 1px solid var(--line); border-radius: 6px; }
+  article p { color: var(--dim); font-size: 15px; }
+  article small { display: block; font-size: 13px; color: #8f8f8f; }
+  article details { font-size: 14px; }
+  .also { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+  .also .key { padding: 5px 10px 6px; font-size: 13px; font-weight: 500; }
+  .foot { margin-top: auto; display: flex; gap: 12px; }
+  .foot .tag { font-size: 13px; padding: 0; border: 0; color: #8f8f8f; }
+  .foot .tag:hover { color: var(--blue); }
 
   .key {
     display: block; padding: 9px 14px 11px; text-align: center; text-decoration: none;
@@ -63,13 +78,10 @@
     box-shadow: 0 2px 0 #000; cursor: grab; user-select: none; -webkit-user-drag: element;
   }
   .key:not([href]) { opacity: .45; cursor: default; }
+  .guide .key { cursor: pointer; }
   .key:hover { border-color: var(--red); }
   .key:active { transform: translateY(2px); box-shadow: none; cursor: grabbing; }
 
-  #all {
-    display: block; margin: 26px 0 0; padding: 8px 0; font: inherit; color: var(--blue);
-    background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
-  }
   #none { padding: 28px 0; color: var(--dim); }
   footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
   #note {
@@ -79,21 +91,41 @@
   }
   #note.on { transform: translate(-50%, 0); visibility: visible; }
   [hidden] { display: none !important; }
-  @media (max-width: 520px) { li { grid-template-columns: 1fr; gap: 8px; padding: 14px 0; } }
+  @media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
   <h1 aria-label="toolkit">toolk<i>ı</i>t</h1>
-  <p class="intro"><b>Drag a key to your bookmarks bar</b>, then click it on any page. Bar hidden? Press Ctrl+Shift+B. On a phone, tap a key to copy it and paste it as a bookmark's address.</p>
-  <input id="q" type="search" placeholder="Search all tools" aria-label="Search all tools" autocomplete="off">
+  <div class="guide">
+    <section>
+      <h2>Install a bookmarklet</h2>
+      <ol>
+        <li>Show your bookmarks bar: <kbd>Ctrl+Shift+B</kbd>, or <kbd>Cmd+Shift+B</kbd> on Mac.</li>
+        <li>Drag a key from this page onto the bar.</li>
+        <li>Open any page and click the bookmark to run it.</li>
+      </ol>
+      <details>
+        <summary>Phone, and faster ways</summary>
+        <p><b>On a phone:</b> tap a key to copy its code, then create a bookmark and paste the code as its address.</p>
+        <p><b>Without the bar:</b> press <kbd>Ctrl+L</kbd>, type <kbd>@b</kbd> then <kbd>Tab</kbd> in Chrome (or <kbd>*</kbd> then a space in Firefox), and type the tool's name.</p>
+        <p><b>Keep it tidy:</b> put all your bookmarklets in one folder.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Or get them all at once</h2>
+      <a class="key" href="bookmarklet-aio.user.js">Install the userscript</a>
+      <small>Then press <kbd>Alt+K</kbd> on any page to search and run a tool. Needs <a href="https://violentmonkey.github.io/">Violentmonkey</a> or <a href="https://www.tampermonkey.net/">Tampermonkey</a>. In Chrome, also turn on "Allow user scripts" in the extension's details.</small>
+    </section>
+  </div>
+  <input id="q" type="search" placeholder="Search" aria-label="Search tools" autocomplete="off">
+  <div id="tags" role="group" aria-label="Filter by tag"></div>
   <div id="list"></div>
   <p id="none" hidden></p>
-  <button id="all" type="button"></button>
 </main>
 <footer>
-  Downloaders and tools marked "Uses" contact outside sites, usually with the page's address. The rest run only in your browser.
+  Tools marked "Uses" contact outside sites, usually with the page's address. The rest run only in your browser.
   <a href="https://github.com/achma-learning/bookmarklet">Source on GitHub</a>
 </footer>
 <div id="note" role="status"></div>
@@ -102,8 +134,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const total = Object.values(TOOLS).flat().length;
-let showAll = false, timer;
+let tag = '', timer;
 
 function note(text) {
   $('note').textContent = text; $('note').classList.add('on');
@@ -117,51 +148,52 @@ function sitesIn(code) {
   return hosts.size > 1 ? `Uses ${hosts.size} outside sites` : hosts.size ? `Uses ${[...hosts][0]}` : '';
 }
 
-async function load(tool, key, info) {
-  try {
-    const r = await fetch(tool.file);
-    if (!r.ok) throw r.status;
-    const code = (await r.text()).trim();
+/* A key holds the bookmarklet itself: drag it to install, click it to copy. */
+function makeKey(name, file, info) {
+  const key = el('a', { className: 'key', textContent: name });
+  fetch(file).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => {
+    const code = text.trim();
     key.href = code;
     if (info) info.textContent = sitesIn(code);
     key.onclick = async e => {
       e.preventDefault();
-      try { await navigator.clipboard.writeText(code); note(`${tool.name} copied. Paste it as a bookmark's address, or drag the key to your bar.`); }
-      catch { note(`Drag ${tool.name} to your bookmarks bar.`); }
+      try { await navigator.clipboard.writeText(code); note(`${name} copied. Paste it as a bookmark's address, or drag the key to your bar.`); }
+      catch { note(`Drag ${name} to your bookmarks bar.`); }
     };
-  } catch { key.title = 'Could not load ' + tool.file; }
+  }).catch(() => { key.title = 'Could not load ' + file; });
+  return key;
 }
 
-const groups = Object.entries(TOOLS).map(([title, tools], i) => {
-  const plain = tools.every(t => !t.about);
-  const rows = tools.map(tool => {
-    const key = el('a', { className: 'key', textContent: tool.name });
-    const info = plain ? null : el('small');
-    load(tool, key, info);
-    const node = plain ? el('li', {}, key) : el('li', {}, key, el('p', { textContent: tool.about }, info));
-    return { node, text: `${tool.name} ${tool.about || title}`.toLowerCase() };
-  });
-  const section = el('section', {}, el('h2', { textContent: title }), el('ul', { className: plain ? 'keys' : '' }, ...rows.map(r => r.node)));
-  $('list').append(section);
-  return { section, rows, first: i === 0 };
+function tagButton(name) {
+  return el('button', { className: 'tag', type: 'button', textContent: name || 'all', onclick() { tag = name; draw(); } });
+}
+
+const cards = TOOLS.map(tool => {
+  const info = el('small'), also = Object.entries(tool.also || {});
+  const node = el('article', {}, makeKey(tool.name, tool.file, info), el('p', { textContent: tool.about }, info));
+  if (also.length) node.append(el('details', {}, el('summary', { textContent: also.length > 1 ? `${also.length} other versions` : '1 other version' }),
+    el('div', { className: 'also' }, ...also.map(([label, file]) => makeKey(label, file)))));
+  node.append(el('div', { className: 'foot' }, ...tool.tags.map(tagButton)));
+  $('list').append(node);
+  return { node, tags: tool.tags, text: [tool.name, tool.about, ...tool.tags, ...also.map(a => a[0])].join(' ').toLowerCase() };
 });
+const tags = ['', ...new Set(TOOLS.flatMap(t => t.tags))].map(name => ({ name, button: tagButton(name) }));
+$('tags').append(...tags.map(t => t.button));
 
 function draw() {
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   let found = 0;
-  for (const g of groups) {
-    let n = 0;
-    for (const r of g.rows) { const ok = words.every(w => r.text.includes(w)); r.node.hidden = !ok; n += ok; }
-    g.section.hidden = !n || !(g.first || showAll || words.length);
-    found += n;
+  for (const c of cards) {
+    const ok = (!tag || c.tags.includes(tag)) && words.every(w => c.text.includes(w));
+    c.node.hidden = !ok; found += ok;
   }
+  for (const t of tags) t.button.setAttribute('aria-pressed', t.name === tag);
   $('none').hidden = found > 0;
-  $('none').textContent = `Nothing matches "${$('q').value}". Try a shorter word.`;
-  $('all').hidden = words.length > 0;
-  $('all').textContent = showAll ? 'Show fewer tools' : `Show all ${total} tools`;
+  $('none').textContent = `Nothing matches "${$('q').value}"${tag ? ` in "${tag}"` : ''}. Try a shorter word or another tag.`;
 }
-$('q').oninput = draw;
-$('all').onclick = () => { showAll = !showAll; draw(); };
+/* Typing searches the whole library again, whatever tag was picked. */
+$('q').oninput = () => { tag = ''; draw(); };
+$('q').placeholder = `Search ${TOOLS.length} tools`;
 draw();
 if (location.protocol === 'file:') note('Open the website, or run a local server: opened as a file, this page cannot load the tools.');
 </script>

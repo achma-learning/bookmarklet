@@ -14,8 +14,8 @@
  *      one-line bookmarklet eats the rest of the source.
  *   4. Length warning above 7,500 chars (some browsers cap bookmark URLs).
  *
- * Also checks that every `file` in data/tools.js (the website's list) exists
- * and is listed once.
+ * Also checks that every file in data/tools.js (the website's list) exists and
+ * is listed once, and that bookmarklet-aio.user.js is up to date.
  */
 'use strict';
 const fs = require('fs');
@@ -67,11 +67,14 @@ for (const root of ROOTS) {
   }
 }
 const seen = new Set();
-for (const tool of Object.values(require('../data/tools.js')).flat()) {
-  if (!tool.name || !tool.file) fail('data/tools.js', `every tool needs a file and a name: ${JSON.stringify(tool)}`);
-  else if (!fs.existsSync(tool.file)) fail('data/tools.js', `"${tool.name}" points to a missing file: ${tool.file}`);
-  else if (seen.has(tool.file)) fail('data/tools.js', `listed twice: ${tool.file}`);
-  seen.add(tool.file);
+for (const tool of require('../data/tools.js')) {
+  if (!tool.name || !tool.file || !tool.about || !(tool.tags || []).length) fail('data/tools.js', `needs file, name, about and tags: ${tool.name || JSON.stringify(tool)}`);
+  for (const file of [tool.file, ...Object.values(tool.also || {})]) {
+    if (!fs.existsSync(file)) fail('data/tools.js', `"${tool.name}" points to a missing file: ${file}`);
+    else if (seen.has(file)) fail('data/tools.js', `listed twice: ${file}`);
+    seen.add(file);
+  }
 }
+if (!errs && !require('./build-userscript.js').isCurrent()) fail('bookmarklet-aio.user.js', 'out of date: run node .scripts/build-userscript.js');
 console.log(`\n  ${ok} ok, ${warns} warnings, ${errs} errors`);
 process.exit(errs ? 1 : 0);

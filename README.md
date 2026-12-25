@@ -13,6 +13,7 @@ Zero dependencies. Zero build step. Drag a tool from the website, or paste a `.j
 ```
 .
 ├── index.html                  # The website (reads data/tools.js, no build)
+├── bookmarklet-aio.user.js     # Every tool as one userscript (generated)
 │
 ├── bookmarklets/               # Drag-and-drop payloads, organized by category
 │   ├── 01-tips/
@@ -58,7 +59,7 @@ Zero dependencies. Zero build step. Drag a tool from the website, or paste a `.j
 │   └── _wip/                   # work-in-progress edits
 │
 ├── data/
-│   ├── tools.js                # which tools the website shows: edit this to update it
+│   ├── tools.js                # the list of tools: edit this to update the site and userscript
 │   └── inventory.xlsx          # owner's personal inventory
 │
 ├── archive/                    # Immutable historical artifacts
@@ -89,24 +90,31 @@ To run a bookmarklet, click it on any web page.
 
 ---
 
-## Update the website
+## All tools in one userscript
 
-Edit `data/tools.js` and push to `main`. Nothing else.
+[`bookmarklet-aio.user.js`](https://achma-learning.github.io/bookmarklet/bookmarklet-aio.user.js) holds every tool on the website. Install it with Violentmonkey or Tampermonkey, then press `Alt+K` on any page, type a name and press `Enter`. In Chrome, also turn on "Allow user scripts" in the extension's details.
 
-- **Add a tool:** put its `.js` file in `bookmarklets/<category>/`, then add one line to the list.
-- **Remove a tool:** delete its line. The file stays in the repo.
-- **Show it on the first screen:** move its line up into `Everyday`.
-- **Change a tool's code:** edit its `.js` file. The website loads it directly.
+- Nothing runs until you pick a tool.
+- The mail tools ask for your address once and keep it in the userscript's own storage.
+- Your userscript manager offers updates from the website.
 
-Check your work with `node .scripts/check-bookmarklets.js`. To preview locally, run `python3 -m http.server` and open `http://localhost:8000` (the page cannot load tools when opened as a file).
+## Update the website and the userscript
 
-The website shows only the best version of each tool. Older variants stay in `bookmarklets/`.
+1. Edit `data/tools.js`. Each tool has a `file`, `name`, `about` and `tags`, plus optional other versions under `also`.
+2. Run `node .scripts/build-userscript.js`.
+3. Run `node .scripts/check-bookmarklets.js`, then push to `main`.
+
+A new tag gets its own filter button. The website loads each `.js` file directly; only the userscript needs the build. To preview locally, run `python3 -m http.server` and open `http://localhost:8000`.
+
+Not on the website: the old downloaders, the link lists (`_references`), and a few that are broken or hold an API key.
 
 ---
 
 ## Per-site downloaders (`downloaders/`)
 
-One bookmarklet per platform. Click on a video page → modal lists curated downloaders → press `1`–`9` to pick one → URL is opened cleaned and copied to your clipboard.
+One bookmarklet per platform. Click on a video page → a list of download services opens → press `1`–`9` to pick one. The cleaned link is always copied, and each service says whether it opens with the link filled in.
+
+Download sites come and go. The `yt-dlp command` button copies a command for [yt-dlp](https://github.com/yt-dlp/yt-dlp), a free, maintained program that covers most sites, so it is the most reliable choice for YouTube.
 
 | Site | File |
 |---|---|
