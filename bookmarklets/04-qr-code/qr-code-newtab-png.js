@@ -1,0 +1,1 @@
+javascript:(function(){window.open('https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=%27+encodeURIComponent(location.href)+%27&ecc=H&margin=4&color=0-0-0&bgcolor=255-255-255&format=png%27,%27_blank%27)})();

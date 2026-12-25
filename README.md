@@ -27,6 +27,7 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 │   ├── 12-extractor/           # links, images, emails, phone numbers
 │   ├── 13-remove-media/
 │   ├── 14-misc/                # screenshot, favicon, timer, quote, …
+│   ├── 15-mail-calendar/       # insert/copy email, open calendar
 │   └── _references/            # URL-only reference launchers
 │
 ├── downloaders/                # One bookmarklet per social-media site
@@ -60,6 +61,8 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 │
 ├── archive/                    # Immutable historical artifacts
 │   ├── bookmarks-export-2026-05-08.html   # canonical source the repo was rebuilt from
+│   ├── bookmarks-export-2026-12-25-perso.html   # Chrome "perso" profile, bookmarklet folder only, unmodified
+│   ├── bookmarks-export-2026-12-25-pro.html     # same, from the "pro" profile
 │   ├── index-prev.html                    # previous showcase page
 │   ├── a11y-tools-mirror.html             # 19MB third-party mirror
 │   └── notes/                             # dev scratchpads, project ideas
@@ -129,7 +132,7 @@ The 13 (or however many) `.js` files get rewritten in place.
 
 ## Bookmarklet backup (`bookmarklets/`)
 
-73 standalone `.js` files split out of `archive/bookmarks-export-2026-05-08.html`, organized into 14 numbered category folders. Each file is one drag-and-drop-ready `javascript:` payload.
+86 standalone `.js` files split out of the browser exports in `archive/`, organized into 15 numbered category folders. Each file is one drag-and-drop-ready `javascript:` payload.
 
 `_references/` and `_references-*.js` files inside categories are launcher bookmarklets that open a popup of curated reference URLs (third-party bookmarklet collections, source articles, etc.) — also stored as `.js` so the backup format stays uniform.
 
@@ -152,4 +155,4 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## For AI assistants
 
-Read [`CONTEXT.md`](CONTEXT.md) first. It's the canonical handoff doc — what this is, how to run it, what's load-bearing, what looks removable but isn't.
+Read [`CONTEXT.md`](CONTEXT.md) first. It's the canonical handoff doc (Claude Code loads it through `CLAUDE.md`) — what this is, how to run it, what's load-bearing, what looks removable but isn't.
