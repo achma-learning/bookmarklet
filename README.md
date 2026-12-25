@@ -60,6 +60,7 @@ Zero dependencies. Zero build step. Open `index.html` in a browser, or paste a `
 │
 ├── archive/                    # Immutable historical artifacts
 │   ├── bookmarks-export-2026-05-08.html   # canonical source the repo was rebuilt from
+│   ├── bookmarks-export-2026-12-25-perso.html   # Chrome "perso" profile, bookmarklet folder only, unmodified
 │   ├── index-prev.html                    # previous showcase page
 │   ├── a11y-tools-mirror.html             # 19MB third-party mirror
 │   └── notes/                             # dev scratchpads, project ideas
