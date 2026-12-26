@@ -1,1 +1,1 @@
-javascript:(function() { var style = document.createElement('style'); style.innerHTML = ` * { color: white !important; background-color: #111000%20!important;%20}%20%60;%20document.head.appendChild(style);})();
+javascript:(function() { var style = document.createElement('style'); style.textContent = ` * { color: white !important; background-color: %23111000 !important; } `; document.head.appendChild(style);})();

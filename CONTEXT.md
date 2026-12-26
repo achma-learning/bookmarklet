@@ -1,5 +1,5 @@
 # Bookmarklet — AI Context File
-_Last synced: 2026-05-08 @ eb0c843_
+_Last synced: 2026-12-25_
 
 ## 1. What This Is (Plain English)
 - **In one sentence:** A personal collection of one-click browser bookmarklets (tiny JavaScript snippets you drag onto your bookmarks bar) for force-enabling copy on locked pages, downloading social videos, picking colors, dark mode, OCR, page editing, etc.
@@ -9,9 +9,9 @@ _Last synced: 2026-05-08 @ eb0c843_
 
 ## 2. How To Run It
 - **Setup once:** None. No `npm install`, no virtualenv. Clone and you're done.
-- **Run dev:** Open `index.html` in any browser (`xdg-open index.html` / `open index.html`). It's a static page.
-- **Build / deploy:** No build. Push to `main` and `index.html` is the entry point. _Not yet figured out:_ no Pages config so unclear whether the repo is published anywhere.
-- **Use a bookmarklet:** Open any `.js` file under `bookmarklets/` or `downloaders/`, copy the entire `javascript:...` line, paste it into a new bookmark's URL field. Or drag a `[button]` from `index.html` onto your bookmarks bar.
+- **Run dev:** `python3 -m http.server`, then open `http://localhost:8000`. Opened as a file, the page cannot load the tools (browsers block `fetch` on `file://`).
+- **Build / deploy:** No build. GitHub Pages publishes `main` at https://achma-learning.github.io/bookmarklet/.
+- **Use a bookmarklet:** Open any `.js` file under `bookmarklets/` or `downloaders/`, copy the entire `javascript:...` line, paste it into a new bookmark's URL field. Or drag a key from the website onto your bookmarks bar.
 - **Regenerate per-site downloaders:** `node downloaders/_generate.js` (Node 18+, zero deps).
 - **Validate every bookmarklet:** `node .scripts/check-bookmarklets.js` — fails the run if any payload is malformed.
 - **Required env vars:** None. There is no `.env.example`.
@@ -23,13 +23,14 @@ _Last synced: 2026-05-08 @ eb0c843_
 - **External services:** Each downloader bookmarklet opens a third-party download site (cobalt.tools, ssyoutube.com, snapinsta.app, fdown.net, ssstwitter.com, snaptik.app, redditsave.com, …). The bookmarklets only ever pass the current page URL — no API keys, no auth.
 
 ## 4. Code Map (The Important Files Only)
-- `index.html` — Showcase web page. Hand-coded `<div class="tool-card">` per bookmarklet (NOT data-driven). Arch-Linux-themed dark UI, in-page search + category filter. (`index.html:412`+ for cards, `index.html:610` for filter logic.)
+- `index.html` — The website: install guide, search, tag filters, and a card for every tool in `data/tools.js`. No dependencies. Loads each payload with `fetch` at view time and works out the "Uses …" note from the code. Theme: ThinkPad black, TrackPoint red, blue only for links and focus.
 - `bookmarklets/` — Canonical drag-and-drop bookmarklet payloads. 86 `.js` files split across 15 numbered category folders (`01-tips/` … `15-mail-calendar/`, plus `_references/`). Every file is a single-line `javascript:(…)();` URL — paste straight into a bookmark.
 - `downloaders/` — One bookmarklet per social-media site. 13 generated payloads (youtube, instagram, facebook, x-twitter, tiktok, reddit, pinterest, linkedin, vimeo, soundcloud, twitch, snapchat, universal). All emitted by `downloaders/_generate.js`.
 - `downloaders/_generate.js` — Single source of truth for the per-site downloaders. Edit one entry in `SITES`, rerun, get a new `.js`.
 - `.scripts/check-bookmarklets.js` — Validator. Walks `bookmarklets/` and `downloaders/`, enforces every rule in §5. Run before commit.
 - `src/` — Readable, unminified sources of the bigger bookmarklets. `src/force-copy.js` is the documented original of `bookmarklets/02-force-copy/force-copy.js`. `src/_wip/` is in-progress.
-- `data/bookmarklets-data.js` — Half-finished `const bookmarkletsData = [...]` seed for a future data-driven `index.html`.
+- `data/tools.js` — The list behind the website and the userscript: `file`, `name`, `about`, `tags`, and `also` for other versions of the same tool.
+- `bookmarklet-aio.user.js` — Generated. Every listed tool as one userscript, opened with Alt+K. Built by `.scripts/build-userscript.js` from `.scripts/userscript-template.js`. Its version changes only when its content does. Payloads run inside `with (page)`, so they see the same globals as a bookmarklet.
 - `data/inventory.xlsx` — Owner's Excel inventory. Binary blob.
 - `archive/` — Immutable historical artifacts. `bookmarks-export-2026-05-08.html` is the canonical browser-export the entire repo was rebuilt from. `bookmarks-export-2026-12-25-perso.html` and `-pro.html` are unmodified later snapshots of the `bookmarklet` folder in two Chrome profiles. `index-prev.html` is the older showcase. `a11y-tools-mirror.html` is a 19MB third-party mirror. `archive/notes/` holds dev scratchpads.
 - `README.md` — Public-facing usage doc.
@@ -93,29 +94,22 @@ javascript:(function(){'use strict';try{
 Then run `node .scripts/check-bookmarklets.js` to confirm.
 
 ## 6. Fragile Bits & Landmines
-- **`index.html` is hand-coded, not data-driven.** Tempting to wire it to `bookmarklets/` — that's a real refactor (`index.html:412`+). `data/bookmarklets-data.js` is a half-finished seed.
+- **Keep the website simple.** Owner's explicit request: a plain library that shows every tool, with a guide, drag to install, tags and search. One card per job; near-duplicates go under `also`. No ratings, counters or badges.
 - **`bookmarklets/06-downloader-legacy/` is intentional duplication.** Pre-refactor backups, kept on purpose.
 - **`bookmarklets/08-ocr/4.js` and `.../a.js`.** Real filenames from the bookmarks export. Don't "fix".
 - **`bookmarklets/02-force-copy/force-copy.js` is the minified payload; `src/force-copy.js` is the readable source.** Not auto-linked — edit both.
-- **Cross-origin autofill is best-effort.** `_generate.js` tries `w.document.querySelector(...)` after `window.open` — same-origin policy silently blocks this on most modern downloaders. Clipboard fallback always runs.
+- **Trusted Types.** YouTube and other strict sites reject plain strings in `innerHTML`, `document.write` and `script.src`. Payloads wrap them with a `trustedTypes` policy named `bk` (helpers `__h` and `__u`, or `H` in the downloaders). For `<style>` elements and for clearing, use `textContent` instead: it needs no policy. `06-downloader-legacy/` is deliberately not converted.
 - **Third-party downloader services rot.** Sites in `_generate.js`' `SITES` go down or get bought. Audit every few months.
-- **4 bookmarklets currently exceed the 7,500-char soft cap** (validator warns):
-  - `bookmarklets/03-translate/translate-page-to-un-launage-bk.js` (7,688)
-  - `bookmarklets/08-ocr/local-ocr-bk.js` (9,056)
-  - `bookmarklets/12-extractor/list-all.js` (7,777)
-  - `downloaders/facebook.js` (7,631)
-  Modern browsers handle them; some sync services may truncate. Trim if you can.
+- **One bookmarklet exceeds the 7,500-char soft cap:** `bookmarklets/08-ocr/local-ocr-bk.js` (about 8,300). Modern browsers handle it.
 - **`archive/a11y-tools-mirror.html` is 19MB.** Don't `cat` it, don't index it.
 - **Some `src/` files are themselves URL-encoded** (e.g. `src/list-images.js` has `%7B`, `%0A`). Treat them as already-baked payloads, not raw sources.
 
 ## 7. Current State
-- **Last shipped:** Bookmarklet-formula pass — every payload now starts with `javascript:(`, is single-line, and passes the new `.scripts/check-bookmarklets.js` validator (85 ok, 0 errors, 4 length warnings). Fixed 5 non-IIFE payloads (force-copy variants, restore-rightclick, disable-javascript) and the `yt-download.js` `//` comment foot-gun. Flattened 6 multi-line `_references-*.js` launchers.
-- **Working on now:** Locking the formula in.
+- **Last shipped:** Trusted Types fix across 42 payloads and the 13 downloaders, working mail inserters and reader mode, audited download services with a yt-dlp button, a new website driven by `data/tools.js`, and the all-in-one userscript.
 - **Next up:**
-  1. Make `index.html` data-driven from `data/bookmarklets-data.js` or the `bookmarklets/` tree.
-  2. Tiny URL-encoder so `src/foo.js` ⇒ `bookmarklets/<cat>/foo.js` is a one-command rebuild.
-  3. Audit third-party downloader URLs in `downloaders/_generate.js`.
-  4. Trim the 4 bookmarklets that exceed the 7,500-char soft cap.
+  1. Re-check the download services in `downloaders/_generate.js` every few months. Last audit: 2026-12-25. Cobalt has no YouTube; its current list is at https://api.cobalt.tools/. Only 9xBuddy and downr were seen handling a YouTube link.
+  2. Merge near-duplicates (dark mode, force copy, QR code, translate).
+  3. Tiny URL-encoder so `src/foo.js` ⇒ `bookmarklets/<cat>/foo.js` is a one-command rebuild.
 
 ## 8. Update Protocol (Verbatim)
 > **For the AI Assistant:** When asked to "Update CONTEXT.md":
